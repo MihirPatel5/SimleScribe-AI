@@ -1,0 +1,11 @@
+[bandit]
+# Exclude test files and migrations
+exclude_dirs = tests,migrations,venv,.venv
+
+# Skip specific checks if needed
+# B101 = assert_used (OK in tests)
+skips = B101
+
+# Note: Confidence level is set via CLI flags (-ll for medium+)
+# The .bandit INI config file doesn't support confidence setting
+# Use: bandit -r backend/ -ll (for medium+ severity)

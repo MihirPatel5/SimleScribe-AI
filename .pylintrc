@@ -1,0 +1,11 @@
+[MASTER]
+
+# Load the pylint-django plugin.
+load-plugins=pylint_django
+
+# Disable common Django-related warnings.
+disable=C0415,R0903,C0116
+
+[pylint.extensions.django]
+# Specify the Django settings module.
+django-settings-module=dentalnote.settings

@@ -1,0 +1,36 @@
+{
+  "name": "dental-note-ai",
+  "description": "DentalNoteAI - Review App Configuration",
+  "repository": "https://github.com/Dentist-Apps/DentalNoteAI",
+  "keywords": ["dental", "note", "ai", "django", "react"],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "stack": "container",
+  "environments": {
+    "review": {
+      "addons": [],
+      "env": {
+        "ENVIRONMENT": "review",
+        "DEBUG": "False"
+      }
+    }
+  },
+  "env": {
+    "ENVIRONMENT": {
+      "value": "review"
+    },
+    "DEBUG": {
+      "value": "False"
+    },
+    "PROXY_API_URL": {
+      "value": "https://dental-note-ai-api-facb03337757.herokuapp.com",
+      "description": "The production API endpoint for the Nginx proxy"
+    }
+  },
+  "buildpacks": [],
+  "addons": []
+}

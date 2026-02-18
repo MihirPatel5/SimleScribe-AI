@@ -1,0 +1,8 @@
+build:
+  docker:
+    web:
+      dockerfile: frontend/Dockerfile
+
+run:
+  web:
+    image: web

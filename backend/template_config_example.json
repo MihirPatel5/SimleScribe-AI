@@ -1,0 +1,128 @@
+{
+  "template_id": "periodontal_treatment_v2",
+  "name": "Periodontal Treatment Template",
+  "description": "Template-driven periodontal treatment note generation",
+
+  "medical_patterns": {
+    "diabetes": "\\bdiabetic\\b|\\bdiabetes\\s+mellitus\\b|\\btype\\s*1\\s*diabetes\\b|\\btype\\s*2\\s*diabetes\\b",
+    "hypertension": "\\b(?:high|elevated)\\s+blood\\s+pressure\\b",
+    "immunosuppressed": "\\b(?:is\\s+immunosuppressed|immunocompromised)\\b",
+    "anticoagulant": "\\b(?:taking|on)\\s+anticoagulant(?:s)?\\b",
+    "radiation_therapy": "\\b(?:history\\s+of\\s+radiation|had\\s+radiation\\s+therapy)\\b",
+    "chemotherapy": "\\b(?:history\\s+of\\s+chemotherapy|had\\s+chemotherapy)\\b",
+    "hand_scalers": "\\b(?:hand\\s+scalers|hand\\s+instruments|manual\\s+instruments)\\b",
+    "ultrasonic_scaler": "(?:^|[^a-z])(?:ultrasonic\\s+scaler|ultrasonic\\s+cleaning|ultrasonic)(?:[^a-z]|$)",
+    "all_teeth": "\\b(?:all\\s+teeth|full\\s+mouth|entire\\s+mouth|complete\\s+mouth)\\b",
+    "lower_teeth": "\\b(?:lower\\s+teeth|mandibular\\s+teeth|bottom\\s+teeth)\\b",
+    "upper_teeth": "\\b(?:upper\\s+teeth|maxillary\\s+teeth|top\\s+teeth)\\b",
+    "light_gingival_bleeding": "\\blight\\b.*\\b(gingival|gum)?\\b.*\\bbleeding\\b|\\bminor\\s+bleeding\\b",
+    "moderate_gingival_bleeding": "\\bmoderate\\b.*\\b(gingival|gum)?\\b.*(?:\\bbleeding\\b|\\bbleed\\b)",
+    "profuse_gingival_bleeding": "\\b(profuse|heavy|significant)\\b.*\\b(gingival|gum)?\\b.*\\bbleeding\\b",
+    "no_gingival_bleeding": "\\bno\\b.*\\bbleeding\\b|\\bno\\s+significant\\s+bleeding\\b"
+  },
+
+  "negative_context_patterns": {
+    "immunosuppressed": "\\b(?:not\\s+immunosuppressed|is\\s+not\\s+immunosuppressed)",
+    "anticoagulant": "\\b(?:not\\s+(?:taking|on)\\s+(?:any\\s+)?anticoagulant|is\\s+not\\s+on\\s+any\\s+anticoagulant)",
+    "radiation": "\\bno\\s+history\\s+of\\s+radiation",
+    "chemotherapy": "\\bno\\s+history\\s+of\\s+chemotherapy",
+    "allerg": "\\bno\\s+known\\s+allergies",
+    "systemic": "\\bno\\s+systemic\\s+disease",
+    "infectious": "\\b(?:no\\s+infectious\\s+diseases|there\\s+are\\s+no\\s+infectious)"
+  },
+
+  "consent_processing": {
+    "treatment_consent": {
+      "section_header": "TREATMENT CONSENT",
+      "allowed_entities": ["patient"],
+      "consent_keywords": ["consent from the"],
+      "stt_filters": {
+        "verbal_only": {
+          "enabled": true,
+          "required_keywords": ["verbal"],
+          "line_keywords": ["verbal"]
+        }
+      }
+    },
+    "financial_consent": {
+      "section_header": "FINANCIAL CONSENT",
+      "allowed_entities": ["patient"],
+      "consent_keywords": ["financial consent from the"],
+      "stt_filters": {
+        "verbal_only": {
+          "enabled": true,
+          "required_keywords": ["verbal"],
+          "line_keywords": ["verbal"]
+        },
+        "signed_written_conditional": {
+          "enabled": true,
+          "trigger_keywords": ["signed", "written"],
+          "required_stt_keywords": ["signed", "written"]
+        }
+      }
+    }
+  },
+
+  "dental_surfaces": [
+    "mesio-occlusal",
+    "occlusal",
+    "distal",
+    "mesial",
+    "buccal",
+    "lingual",
+    "incisal"
+  ],
+
+  "anesthetic_patterns": {
+    "types": ["lidocaine", "septocaine", "articaine", "carbocaine", "mepivacaine"],
+    "concentrations": ["2%", "4%"],
+    "volume_pattern": "(\\d+\\.?\\d*)\\s*ml"
+  },
+
+  "topical_anaesthetic_terms": [
+    "topical anaesthetic",
+    "topical",
+    "benzocaine",
+    "lidocaine gel",
+    "topical gel",
+    "anaesthetic gel",
+    "numbing gel"
+  ],
+
+  "section_processing": {
+    "default_patterns": [
+      "no known",
+      "does not have",
+      "not taking",
+      "not immunosuppressed",
+      "no history",
+      "no significant",
+      "not have any",
+      "does not have any"
+    ],
+    "contradiction_checks": {
+      "radiation_therapy": {
+        "default_text": "no history of radiation therapy",
+        "contradiction_keywords": ["radiation therapy", "has radiation"]
+      },
+      "chemotherapy": {
+        "default_text": "no history of chemotherapy",
+        "contradiction_keywords": ["chemotherapy", "has chemotherapy"]
+      },
+      "infectious_diseases": {
+        "default_text": "does not have any infectious diseases",
+        "contradiction_keywords": ["hepatitis", "hiv", "tuberculosis"]
+      }
+    }
+  },
+
+  "trigger_keywords": [
+    "periodontal treatment",
+    "scaling",
+    "root planing",
+    "deep cleaning",
+    "gum treatment"
+  ],
+
+  "template_content": "[SECTION_NAME: \"Periodontal Treatment\"]\n[SECTION_MANDATORY]\nPATIENT STATUS\n- First visit at the practice, medical and dental history taken.\n[/SECTION_MANDATORY]\n\n[SECTION]\nPRE-PROCEDURE ASSESSMENT\n[OPTION_IF: new patient, [DEFAULT]]\n- The history review was elicited through direct questioning, review of patient-provided information, and cross-verification with available medical records. No discrepancies noted.\n[/OPTION_IF]\n[OPTION_IF: returning patient]\n- Confirmed no changes to medical or medication history.\n[/OPTION_IF]\n[/SECTION]\n\n[SECTION]\nALLERGIES & SENSITIVITIES\n[SELECT_ONE]\n[OPTION_IF: no allergies, [DEFAULT]]\n- The patient has no known allergies to dental materials.\n[/OPTION_IF]\n[OPTION_IF: latex allergy]\n- The patient has a latex allergy. Latex-free materials were used.\n[/OPTION_IF]\n[OPTION_IF: nickel allergy]\n- The patient has a nickel allergy. Nickel-free materials were used.\n[/OPTION_IF]\n[/SELECT_ONE]\n[/SECTION]\n[/SECTION_NAME]"
+}

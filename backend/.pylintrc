@@ -1,0 +1,20 @@
+[MASTER]
+# Ignore Django's auto-generated migration files.
+ignore=migrations
+
+[MESSAGES CONTROL]
+# Disable warnings that are not helpful for Django projects.
+disable=
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring,
+    too-few-public-methods,
+    invalid-name,
+    fixme,
+    line-too-long,
+    abstract-method,
+    duplicate-code
+
+[TYPECHECK]
+# Help pylint understand Django's dynamic attributes to avoid false "no-member" errors.
+generated-members=objects, DoesNotExist, id
