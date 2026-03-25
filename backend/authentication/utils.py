@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 
 def generate_otp(length=6):
     """Generate a random OTP (One-Time Password)."""
+    # For development/testing purposes, use a static OTP if specified or in DEBUG mode
+    if settings.DEBUG:
+        return "123456"
+
     # Define the character set for the OTP (digits only)
     characters = string.digits
     # Generate a cryptographically secure random OTP
@@ -52,7 +56,14 @@ def send_sms_otp(phone_number, otp):
     twilio_phone = settings.TWILIO_PHONE_NUMBER
 
     if not all([account_sid, auth_token, twilio_phone]):
-        logger.error("Twilio credentials not configured")
+        logger.warning(
+            "Twilio credentials not configured. OTP [%s] would have been sent to %s",
+            otp,
+            phone_number,
+        )
+        if settings.DEBUG:
+            print(f"\n[DEV MODE] SMS OTP for {phone_number}: {otp}\n")
+            return "mock_sid_for_debug"
         raise ValueError("SMS service not configured. Please contact support.")
 
     try:

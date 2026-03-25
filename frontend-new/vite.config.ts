@@ -12,11 +12,22 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5174, // Different port from old frontend (5173)
+    port: 5174,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true,
+        secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('proxyReq', (proxyReq, req, _res) => {
+            if (req.headers.host) {
+              proxyReq.setHeader(
+                'Host',
+                req.headers.host.replace(':5174', ':8000')
+              );
+            }
+          });
+        },
       },
     },
   },

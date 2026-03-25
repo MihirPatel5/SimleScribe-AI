@@ -79,4 +79,19 @@ export const notesApi = {
 
     sendNote: (payload: any) =>
         api.post('/api/notes/send/', payload),
+
+    getPostOpInstructions: (workplaceId: number, page = 1, pageSize = 10) =>
+        api.get(`/api/post-op-instructions/?workplace=${workplaceId}&page=${page}&page_size=${pageSize}`),
+
+    getCareCallInstructions: (workplaceId: number, page = 1, pageSize = 10) =>
+        api.get(`/api/care-call-instructions/?workplace=${workplaceId}&page=${page}&page_size=${pageSize}`),
+
+    sendReceptionistEmail: (payload: any) =>
+        api.post('/api/notes/send-receptionist/', payload),
+
+    archivePdf: (payload: any) =>
+        api.post('/api/notes/archive-pdf/', payload),
+
+    searchInfoSheets: (query: string, workplaceId?: number, limit = 20) =>
+        api.post('/api/info-sheets/search/', { query, workplace: workplaceId, limit }),
 };

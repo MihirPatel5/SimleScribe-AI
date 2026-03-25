@@ -114,6 +114,31 @@ export const adminApi = {
         api.delete(`/api/notes/vocabulary-terms/${id}/`),
 
     // Analytics & Monitoring
+    getAdmins: () =>
+        api.get<AdminUser[]>('/api/auth/admins/'),
+
+    createAdmin: (data: any) =>
+        api.post<AdminUser>('/api/auth/admins/', data),
+
+    updateAdmin: (id: number, data: Partial<AdminUser>) =>
+        api.patch<AdminUser>(`/api/auth/admins/${id}/`, data),
+
+    deleteAdmin: (id: number) =>
+        api.delete(`/api/auth/admins/${id}/`),
+
+    // Placeholder Management
+    getPlaceholders: (params?: { page?: number; page_size?: number; ordering?: string }) =>
+        api.get<{ results: any[]; count: number }>('/api/placeholders/', { params }),
+
+    createPlaceholder: (data: any) =>
+        api.post('/api/placeholders/', data),
+
+    updatePlaceholder: (id: number, data: any) =>
+        api.put(`/api/placeholders/${id}/`, data),
+
+    deletePlaceholder: (id: number) =>
+        api.delete(`/api/placeholders/${id}/`),
+
     getStats: () =>
         api.get<AdminDashboardStats>('/api/admin/stats/'),
 

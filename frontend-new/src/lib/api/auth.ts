@@ -65,6 +65,15 @@ export const authApi = {
   login: (payload: any) =>
     api.post<{ access: string; refresh: string; role: string }>('/api/auth/login/', payload),
 
+  adminLogin: (payload: any) =>
+    api.post<{ access: string; refresh: string; role: string; two_factor_required?: boolean }>('/api/auth/admin/login/', payload),
+
+  validateSetupToken: (token: string) =>
+    api.post<{ valid: boolean; user?: any; message?: string }>('/api/auth/password-setup/validate-token/', { token }),
+
+  setupPassword: (payload: any) =>
+    api.post<{ success: boolean; message?: string }>('/api/auth/password-setup/setup-password/', payload),
+
   getCsrf: () => api.get<void>('/api/auth/csrf/'),
 
   getFrontendConfig: () => api.get<{ recaptcha_site_key?: string }>('/api/auth/config/frontend/'),

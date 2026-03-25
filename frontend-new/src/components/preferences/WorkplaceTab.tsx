@@ -31,7 +31,11 @@ export const WorkplaceTab: React.FC<{ workplaceId: string | number }> = ({ workp
     };
 
     useEffect(() => {
-        if (workplaceId) fetchData();
+        if (workplaceId) {
+            fetchData();
+        } else {
+            setIsLoading(false);
+        }
     }, [workplaceId]);
 
     const handleToggle = async (key: string, value: boolean) => {
@@ -71,6 +75,15 @@ export const WorkplaceTab: React.FC<{ workplaceId: string | number }> = ({ workp
 
     if (isLoading) return <div className="p-8 text-center text-slate-500">Loading workplace settings...</div>;
 
+    if (!workplaceId) {
+        return (
+            <div className="p-12 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                <Settings className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-slate-900">No Workplace Selected</h3>
+                <p className="text-slate-500 mt-2">Please select a workplace to manage surgery automation and staff.</p>
+            </div>
+        );
+    }
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Automation Settings */}

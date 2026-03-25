@@ -75,7 +75,7 @@ RECAPTCHA_SITE_KEY = config("RECAPTCHA_SITE_KEY", default="")
 
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="http://localhost:5173,http://127.0.0.1:5173",
+    default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5175,http://127.0.0.1:5175",
     cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
 )
 
@@ -89,7 +89,11 @@ if DEBUG:
             "http://clinic1.localhost:5173",
             "http://practice2.localhost:5173",
             "http://demo.localhost:5173",
-            "http://test-tenant-5.localhost:5173",  # Add the specific subdomain causing the error
+            "http://test-tenant-5.localhost:5173",
+            "http://testclinic.localhost:5174",
+            "http://demo.localhost:5174",
+            "http://testclinic.localhost:5175",
+            "http://demo.localhost:5175",
         ]
     )
 
@@ -124,13 +128,17 @@ if DEBUG:
         "http://127.0.0.1:3000",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
     ]
 
 # CORS regex patterns for tenant subdomains
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^http://[a-zA-Z0-9][a-zA-Z0-9_-]*\.localhost:5173$",  # Tenant subdomains in development
+    r"^http://[a-zA-Z0-9][a-zA-Z0-9_-]*\.localhost:(5173|5174|5175)$",  # Tenant subdomains in development
     r"^http://[a-zA-Z0-9][a-zA-Z0-9_-]*\.localhost:3000$",
     r"^http://[a-zA-Z0-9][a-zA-Z0-9_-]*\.localhost:8000$",
     r"^https://([a-zA-Z0-9][a-zA-Z0-9_-]*\.)+dentalnote\.ai$",  # Support nested subdomains

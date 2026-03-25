@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { subscriptionApi } from '@/lib/api/subscription';
 import { useWorkplaceStore } from '@/lib/store/workplaceStore';
+import { useAuthStore } from '@/lib/store/authStore';
 import { toast } from 'react-toastify';
 
 interface SubscriptionGuardProps {
@@ -38,9 +39,16 @@ export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
     }
   };
 
-  // Mock subscription logic for now
-  // In production, this would check user.subscription_status
-  const hasAccess = true; // Placeholder
+  const { profile, fetchProfile } = useAuthStore();
+
+  React.useEffect(() => {
+    if (!profile) {
+      fetchProfile();
+    }
+  }, [profile, fetchProfile]);
+
+  // Check real subscription status from backend profile
+  const hasAccess = profile?.subscription_active ?? true; // Default to true while loading to avoid flickering
 
   if (!hasAccess) {
     return (

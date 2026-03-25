@@ -12,17 +12,21 @@ import { ChevronDown, ChevronUp, Check, Info } from 'lucide-react';
 
 export const KeywordForm: React.FC = () => {
     const {
-        templateData,
-        keywordSelections,
+        procedures,
+        activeProcedureId,
         setKeywordSelection,
-        textInputs,
         setTextInput,
-        teethSelection,
         setTeethSelection,
-        toothSurfaces,
         setToothSurfaces,
         toothNumberingSystem
     } = useNoteStore();
+
+    const activeProcedure = procedures.find(p => p.id === activeProcedureId);
+    const templateData = activeProcedure?.templateData;
+    const keywordSelections = activeProcedure?.keywordSelections || {};
+    const textInputs = activeProcedure?.textInputs || {};
+    const teethSelection = activeProcedure?.teethSelection || [];
+    const toothSurfaces = activeProcedure?.toothSurfaces || {};
 
     const [expandedSection, setExpandedSection] = useState<string | null>(
         templateData?.sections[0]?.section_key || null
@@ -30,7 +34,11 @@ export const KeywordForm: React.FC = () => {
 
     const [activeTooth, setActiveTooth] = useState<number | null>(null);
 
-    if (!templateData) return null;
+    if (!activeProcedure || !templateData) return (
+        <div className="py-20 text-center">
+            <p className="text-slate-400">Please select a template to configure.</p>
+        </div>
+    );
 
     const handleToggleKeyword = (_sectionKey: string, optionKey: string) => {
         const current = keywordSelections[optionKey];

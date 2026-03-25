@@ -29,7 +29,12 @@ const getAPIBaseURL = () => {
 
   // Development multi-tenant setup
   if (hostname.includes('localhost') && hostname !== 'localhost') {
-    return `http://${hostname}:8000`;
+    return `http://${hostname}:8000`; // Use 8000 for local subdomains to match backend
+  }
+
+  // Use relative path for local development to use Vite proxy
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return '';
   }
 
   // Default development (public schema)
@@ -126,9 +131,9 @@ api.interceptors.response.use(
 
           const workplace = currentWorkplaceId
             ? {
-                id: parseInt(currentWorkplaceId, 10),
-                name: currentWorkplaceName || 'Unknown Workplace',
-              }
+              id: parseInt(currentWorkplaceId, 10),
+              name: currentWorkplaceName || 'Unknown Workplace',
+            }
             : null;
 
           globalSessionExpiryHandler(workplace);

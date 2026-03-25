@@ -2,26 +2,38 @@ import type { ParseTemplateResponse } from '../api/notes';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface NoteWizardState {
-    currentStep: number;
-    selectedTemplateId: number | null;
+export interface Procedure {
+    id: string;
+    templateId: number;
+    templateName: string;
     templateData: ParseTemplateResponse | null;
     keywordSelections: Record<string, boolean | string>;
     textInputs: Record<string, string>;
     teethSelection: number[];
     toothSurfaces: Record<number, string[]>;
+}
+
+interface NoteWizardState {
+    currentStep: number;
+    procedures: Procedure[];
+    activeProcedureId: string | null;
     generatedNote: string | null;
     isGenerating: boolean;
+    missedData: string[];
     toothNumberingSystem: 'UNS' | 'FDI' | 'PALMER';
 
     // Actions
     setStep: (step: number) => void;
-    selectTemplate: (templateId: number | null, data?: ParseTemplateResponse) => void;
+    addProcedure: (templateId: number, templateName: string, data: ParseTemplateResponse) => void;
+    updateProcedure: (id: string, updates: Partial<Procedure>) => void;
+    removeProcedure: (id: string) => void;
+    selectProcedure: (id: string | null) => void;
     setKeywordSelection: (keyword: string, value: boolean | string) => void;
     setTextInput: (key: string, value: string) => void;
     setTeethSelection: (teeth: number[]) => void;
     setToothSurfaces: (tooth: number, surfaces: string[]) => void;
     setGeneratedNote: (note: string | null) => void;
+    setMissedData: (data: string[]) => void;
     setGenerating: (status: boolean) => void;
     setNumberingSystem: (system: 'UNS' | 'FDI' | 'PALMER') => void;
     resetWizard: () => void;
@@ -31,45 +43,94 @@ export const useNoteStore = create<NoteWizardState>()(
     persist(
         (set) => ({
             currentStep: 1,
-            selectedTemplateId: null,
-            templateData: null,
-            keywordSelections: {},
-            textInputs: {},
-            teethSelection: [],
-            toothSurfaces: {},
+            procedures: [],
+            activeProcedureId: null,
             generatedNote: null,
             isGenerating: false,
+            missedData: [],
             toothNumberingSystem: 'FDI',
 
             setStep: (step) => set({ currentStep: step }),
 
-            selectTemplate: (templateId, data) => set({
-                selectedTemplateId: templateId,
-                templateData: data || null,
-                currentStep: templateId ? 2 : 1,
-                // Reset selections when changing template
-                keywordSelections: {},
-                textInputs: {},
-                teethSelection: [],
-                toothSurfaces: {},
-                generatedNote: null,
+            addProcedure: (templateId, templateName, data) => set((state) => {
+                const newId = `proc_${Date.now()}`;
+                const newProcedure: Procedure = {
+                    id: newId,
+                    templateId,
+                    templateName,
+                    templateData: data,
+                    keywordSelections: {},
+                    textInputs: {},
+                    teethSelection: [],
+                    toothSurfaces: {},
+                };
+                return {
+                    procedures: [...state.procedures, newProcedure],
+                    activeProcedureId: newId,
+                    currentStep: 2,
+                };
             }),
 
-            setKeywordSelection: (keyword, value) => set((state) => ({
-                keywordSelections: { ...state.keywordSelections, [keyword]: value }
+            updateProcedure: (id, updates) => set((state) => ({
+                procedures: state.procedures.map((p) =>
+                    p.id === id ? { ...p, ...updates } : p
+                ),
             })),
 
-            setTextInput: (key, value) => set((state) => ({
-                textInputs: { ...state.textInputs, [key]: value }
+            removeProcedure: (id) => set((state) => ({
+                procedures: state.procedures.filter((p) => p.id !== id),
+                activeProcedureId: state.activeProcedureId === id ? null : state.activeProcedureId,
             })),
 
-            setTeethSelection: (teeth) => set({ teethSelection: teeth }),
+            selectProcedure: (id) => set({ activeProcedureId: id, currentStep: 2 }),
 
-            setToothSurfaces: (tooth, surfaces) => set((state) => ({
-                toothSurfaces: { ...state.toothSurfaces, [tooth]: surfaces }
-            })),
+            setKeywordSelection: (keyword, value) => set((state) => {
+                if (!state.activeProcedureId) return state;
+                return {
+                    procedures: state.procedures.map((p) =>
+                        p.id === state.activeProcedureId
+                            ? { ...p, keywordSelections: { ...p.keywordSelections, [keyword]: value } }
+                            : p
+                    ),
+                };
+            }),
+
+            setTextInput: (key, value) => set((state) => {
+                if (!state.activeProcedureId) return state;
+                return {
+                    procedures: state.procedures.map((p) =>
+                        p.id === state.activeProcedureId
+                            ? { ...p, textInputs: { ...p.textInputs, [key]: value } }
+                            : p
+                    ),
+                };
+            }),
+
+            setTeethSelection: (teeth) => set((state) => {
+                if (!state.activeProcedureId) return state;
+                return {
+                    procedures: state.procedures.map((p) =>
+                        p.id === state.activeProcedureId
+                            ? { ...p, teethSelection: teeth }
+                            : p
+                    ),
+                };
+            }),
+
+            setToothSurfaces: (tooth, surfaces) => set((state) => {
+                if (!state.activeProcedureId) return state;
+                return {
+                    procedures: state.procedures.map((p) =>
+                        p.id === state.activeProcedureId
+                            ? { ...p, toothSurfaces: { ...p.toothSurfaces, [tooth]: surfaces } }
+                            : p
+                    ),
+                };
+            }),
 
             setGeneratedNote: (note) => set({ generatedNote: note }),
+
+            setMissedData: (data) => set({ missedData: data }),
 
             setGenerating: (status) => set({ isGenerating: status }),
 
@@ -77,26 +138,15 @@ export const useNoteStore = create<NoteWizardState>()(
 
             resetWizard: () => set({
                 currentStep: 1,
-                selectedTemplateId: null,
-                templateData: null,
-                keywordSelections: {},
-                textInputs: {},
-                teethSelection: [],
-                toothSurfaces: {},
+                procedures: [],
+                activeProcedureId: null,
                 generatedNote: null,
                 isGenerating: false,
+                missedData: [],
             }),
         }),
         {
             name: 'smilescribe-note-wizard',
-            partialize: (state: NoteWizardState) => ({
-                // Persist only essential draft data
-                selectedTemplateId: state.selectedTemplateId,
-                keywordSelections: state.keywordSelections,
-                textInputs: state.textInputs,
-                teethSelection: state.teethSelection,
-                toothSurfaces: state.toothSurfaces,
-            }),
         }
     )
 );

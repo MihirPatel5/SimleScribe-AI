@@ -11,17 +11,31 @@ interface User {
   iat: number;
 }
 
+export interface UserProfile {
+  id: number;
+  email: string;
+  full_name: string;
+  subscription_active: boolean;
+  tenant_subscription_plan: string;
+  tenant_subscription_status: string;
+  tenant_subscription_renews_at: string | null;
+  role: string;
+}
+
 interface AuthState {
   isAuthenticated: boolean;
   user: User | null;
+  profile: UserProfile | null;
   login: (accessToken: string, refreshToken: string) => void;
   logout: () => void;
   checkAuth: () => boolean;
+  fetchProfile: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   user: null,
+  profile: null,
 
   login: (accessToken: string, refreshToken: string) => {
     localStorage.setItem('accessToken', accessToken);
@@ -60,6 +74,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch (error) {
       get().logout();
       return false;
+    }
+  },
+
+  fetchProfile: async () => {
+    try {
+      const { authApi } = await import('../api/auth');
+      const response = await authApi.getProfile();
+      set({ profile: response.data });
+    } catch (error) {
+      console.error('Failed to fetch profile:', error);
     }
   },
 }));

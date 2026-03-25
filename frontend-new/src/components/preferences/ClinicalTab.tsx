@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutGrid, Binary } from 'lucide-react';
+import { LayoutGrid, Binary, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { toast } from 'react-toastify';
@@ -29,7 +29,11 @@ export const ClinicalTab: React.FC<{ workplaceId: string | number }> = ({ workpl
     };
 
     useEffect(() => {
-        if (workplaceId) fetchData();
+        if (workplaceId) {
+            fetchData();
+        } else {
+            setIsLoading(false);
+        }
     }, [workplaceId]);
 
     const handleSaveLayout = async (updates: any) => {
@@ -57,6 +61,15 @@ export const ClinicalTab: React.FC<{ workplaceId: string | number }> = ({ workpl
 
     if (isLoading) return <div className="p-8 text-center text-slate-500">Loading clinical settings...</div>;
 
+    if (!workplaceId) {
+        return (
+            <div className="p-12 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                <Settings className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-slate-900">No Workplace Selected</h3>
+                <p className="text-slate-500 mt-2">Please select a workplace to manage clinical preferences.</p>
+            </div>
+        );
+    }
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Tooth Numbering */}

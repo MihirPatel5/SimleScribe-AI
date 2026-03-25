@@ -338,7 +338,7 @@ export default function DashboardPage() {
                   }}
                   onAction={(patient, action) => {
                     if (action === 'new-note') {
-                      toast.info('Navigating to new note...');
+                      navigate(`/notes/new?patientId=${patient.id}`);
                     } else if (action === 'history') {
                       setSelectedPatient(patient);
                       setIsHistoryModalOpen(true);

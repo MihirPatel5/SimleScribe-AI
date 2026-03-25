@@ -13,6 +13,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 const menuItems = [
   { icon: Home, label: 'Dashboard', path: '/dashboard' },
   { icon: Users, label: 'Patients', path: '/dashboard/patients' },
+  { icon: Shield, label: 'Dentists', path: '/dashboard/dentists' },
   { icon: FileText, label: 'New Note', path: '/notes/new' },
   { icon: BookTemplate, label: 'Templates', path: '/dashboard/templates' },
   { icon: Settings, label: 'Preferences', path: '/dashboard/preferences' },
@@ -20,14 +21,20 @@ const menuItems = [
 
 const adminItems = [
   { icon: Shield, label: 'User Management', path: '/admin/users' },
+  { icon: Shield, label: 'Admin Management', path: '/admin/admins' },
   { icon: Package, label: 'Product Catalog', path: '/admin/products' },
   { icon: Languages, label: 'Vocabularies', path: '/admin/vocabulary' },
+  { icon: FileText, label: 'Placeholders', path: '/admin/placeholders' },
+  { icon: Activity, label: 'Template Wizard', path: '/admin/template-wizard' },
   { icon: Activity, label: 'System Analytics', path: '/admin/analytics' },
   { icon: Pulse, label: 'Uptime & Health', path: '/admin/monitoring' },
 ];
 
+const ADMIN_ROLES = ['Super Admin', 'Support Staff', 'Content Manager', 'Billing Manager'];
+
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const user = useAuthStore((state) => state.user);
+  const isSidebarAdmin = user?.role && ADMIN_ROLES.includes(user.role);
 
   return (
     <>
@@ -94,8 +101,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             ))}
           </div>
 
-          {/* Admin Menu (Only for Super Admin) */}
-          {user?.role === 'Super Admin' && (
+          {/* Admin Menu (Only for Admins) */}
+          {isSidebarAdmin && (
             <div className="space-y-1">
               <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Administration</p>
               {adminItems.map((item) => (

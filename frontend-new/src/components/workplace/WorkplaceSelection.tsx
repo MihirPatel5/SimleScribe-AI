@@ -17,9 +17,9 @@ export const WorkplaceSelection: React.FC<WorkplaceSelectionProps> = ({ workplac
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {workplaces.map((workplace) => (
+        {workplaces.map((workplace, index) => (
           <motion.div
-            key={workplace.id}
+            key={`${workplace.id}-${index}`}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
